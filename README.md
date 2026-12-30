@@ -6,7 +6,7 @@ organization, and a clear understanding of what to do next.
 ## Download
 
 - **Android (Galaxy A15 and others):** `LIFEOS.apk` from Releases
-- **Windows laptop (HP EliteBook x360):** `LIFEOS-Setup.exe` from Releases
+- **Windows laptop :** `LIFEOS-Setup.exe` from Releases
 
 ## Features
 
