@@ -1,5 +1,26 @@
 # LIFEOS updates
 
+## 2027-01-02 — v1.3.1: reliability round 🛟
+
+A hardening pass, so LIFEOS looks after your data even when things go sideways.
+
+**Safer backups**
+- Importing a backup now shows what's inside it and asks first — no more accidental overwrites. And if you import the wrong file, **Undo import** brings your previous data straight back.
+- Damaged, old, or partial backup files are repaired on the way in instead of breaking a screen: impossible dates, missing fields, and duplicate entries are tidied automatically.
+- If your device storage fills up, LIFEOS now tells you instead of failing quietly.
+
+**Steadier everywhere**
+- Every screen was tested empty, with thousands of tasks, and with messy data — long lists stay capped so the app stays fast.
+- If a screen ever hiccups, you get a recovery card pointing to your data, not a blank page.
+
+**Easier first steps & accessibility**
+- The welcome card now has one-tap quick starts: first task, small habit, or empty your head.
+- Better screen-reader labels, a keyboard-reachable Import button, and a proper progress bar for Today.
+
+Your existing data is untouched — this update only makes it harder to lose.
+
+— Koroand 🌿
+
 ## 2027-01-02 — v1.3: widget, notifications, and an app that feels you
 
 LIFEOS got more personal today — and more present on your phone.
