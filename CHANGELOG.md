@@ -1,5 +1,12 @@
 # LIFEOS updates
 
+## 2027-01-02 — v1.3.3: bottom bar fix + fireworks 🎆
+
+- 📱 The bottom navigation no longer hides under the phone's system bar — it sits safely above it, and the + button moved up too.
+- 🎆 Finish everything scheduled for today and LIFEOS celebrates with fireworks on screen. (Turn animations off in Settings if you'd rather keep it quiet.)
+
+— Koroand 🌿
+
 ## 2027-01-02 — v1.3.2: Android install fix
 
 - 📱 The Android app now targets the latest Android version, so Google Play Protect no longer blocks installation with "Unsafe app blocked / built for an older version of Android."
