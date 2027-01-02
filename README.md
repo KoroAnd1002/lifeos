@@ -33,3 +33,5 @@ LIFEOS collects no data. See the privacy policy on this site.
 ## Tech stack
 
 JavaScript app core · Go laptop app & sync hub · Java Android shell. Details: [ARCHITECTURE.md](ARCHITECTURE.md)
+
+Source code: [`src/`](src/) — JavaScript core, Go laptop/installer, Java Android shell.

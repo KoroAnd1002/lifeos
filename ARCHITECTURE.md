@@ -1,7 +1,6 @@
 # LIFEOS — architecture & tech stack
 
-LIFEOS is not an HTML app. The web pages in this repository are only the
-landing page and privacy policy. The application itself is built from three
+LIFEOS is not an HTML app. The full source is published under [`src/`](src/). The application is built from three
 codebases that share one core:
 
 | Layer | Language | Role |
