@@ -1,5 +1,22 @@
 # LIFEOS updates
 
+## 2027-01-02 — A full day of LIFEOS: v1.3 → v1.5 🌿
+
+One day, five releases, all shaped by real feedback:
+
+- **v1.3** — Android home-screen Top 3 widget and native reminders that fire with the app closed.
+- **v1.3.1** — Reliability: safe backup import with preview + Undo, messy-data recovery, storage-full warnings, first-run quick starts.
+- **v1.3.2** — Android install fix (latest Android target, no more Play Protect block).
+- **v1.3.3** — Bottom navigation sits above the phone's system bar, and finishing today's tasks earns fireworks 🎆.
+- **v1.4** — "Still matters?" review moved up front with a count badge and a "Not today" snooze; capture-first first run; smarter Companion (drifting tasks, plan my week, evening wrap-up, low-energy days, English + Arabic); richer insights.
+- **v1.5** — Clear a bad week's review in one tap ("Keep all" / "Park all in Someday", both with Undo, nothing deleted), widget review count, micro-interactions and habit celebrations.
+
+Also today: the full source code is now published under `src/`, direct download links are at the top of the README, and LIFEOS has a contact address: koroand@muse.ai.
+
+Thank you to everyone who commented, tested and pushed — several of today's changes exist because you asked. Keep it coming.
+
+— Koroand 🌿
+
 ## 2027-01-02 — v1.5: clear it in under a minute 🍃✨
 
 **🍃 "Still matters?" — one tap after a bad week**
