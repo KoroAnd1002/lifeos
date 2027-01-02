@@ -320,7 +320,7 @@ func doInstall() {
 		{90, "Registering with Windows…", func() error {
 			regAdd("DisplayName", "LIFEOS by Koroand")
 			regAdd("Publisher", "Koroand")
-			regAdd("DisplayVersion", "1.3.1")
+			regAdd("DisplayVersion", "1.4")
 			regAdd("InstallLocation", installDir)
 			regAdd("DisplayIcon", filepath.Join(installDir, "LIFEOS.exe"))
 			regAdd("UninstallString", `"`+filepath.Join(installDir, "Uninstall.exe")+`" /uninstall`)

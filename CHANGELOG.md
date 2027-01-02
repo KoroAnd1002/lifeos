@@ -1,5 +1,26 @@
 # LIFEOS updates
 
+## 2027-01-02 — v1.4: nothing quietly disappears 🍃
+
+This round came straight from your feedback — thank you.
+
+**🍃 "Still matters?" is now impossible to miss (and still guilt-free)**
+- Tasks that keep getting reorganized used to sit in a quiet card at the bottom of Today. They now live **near the top**, with a 🍃 count badge on the Today menu item and a line in your morning briefing — so gentle rescheduling can never quietly hide something that matters.
+- Same kind choices as before — **Keep**, **Someday**, or **Drop** — plus a new **"Not today — ask me tomorrow"** snooze for the whole card. Visible, never a guilt screen.
+
+**👋 First minute, fixed**
+- New installs now start with one thing: type it, tap **Add it for today**, done. It becomes your first Top 3 item. Mood check-ins and briefings wait until after you've captured something.
+
+**🤖 A deeper Companion**
+- Ask "show my drifting tasks", "plan my week", "evening wrap-up", or "low energy day" (Arabic works too).
+- "What should I do next?" now reads your energy check-in: low energy gets the gentlest useful step, high energy gets the biggest thing.
+- Sentence parsing understands "in 2 hours" and "بعد ساعتين".
+- "What I'm noticing" insights now include your last 7 days, mood check-ins, drifting tasks, and your steadiest habit.
+
+Your existing data is untouched, and phone + laptop stay identical, synced with no internet, no cloud, no account.
+
+— Koroand 🌿
+
 ## 2027-01-02 — v1.3.3: bottom bar fix + fireworks 🎆
 
 - 📱 The bottom navigation no longer hides under the phone's system bar — it sits safely above it, and the + button moved up too.

@@ -178,6 +178,8 @@ body.text-xl .app{zoom:1.25}
 
 body.compact .card{padding:12px}body.compact .task{padding:6px 8px}
 body.no-anim *{transition:none!important;animation:none!important}
+.navbadge{margin-left:auto;background:var(--accent);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700}
+.stillmatters{border:2px solid var(--accent)}
 .moodrow{display:flex;gap:8px;flex-wrap:wrap}.moodrow button{font-size:22px;background:var(--card);
 border:2px solid var(--line);border-radius:14px;padding:8px 12px;cursor:pointer}
 .moodrow button.sel{border-color:var(--accent);background:var(--accent);color:#fff}
@@ -465,7 +467,8 @@ function applyTheme(){document.body.classList.toggle("dark",S.settings.theme==="
   document.body.classList.toggle("text-xl",S.settings.textSize==="xl")}
 function renderNav(){
   $("#nav").innerHTML=`<div class="logo">LIFE<span>OS</span></div><div class="tagline">Your life, organized. · by Koroand</div>`+
-   NAV.map(([v,ic,l])=>`<button data-nav="${v}" class="${view===v?"active":""}" ${view===v?'aria-current="page"':""}><span aria-hidden="true">${ic}</span>${l}</button>`).join("")+
+   NAV.map(([v,ic,l])=>{const badge=v==="today"?staleTasks(todayStr()).length:0;
+     return `<button data-nav="${v}" class="${view===v?"active":""}" ${view===v?'aria-current="page"':""}><span aria-hidden="true">${ic}</span>${l}${badge?`<span class="navbadge" title="${badge} tasks waiting for a gentle keep-or-let-go decision">🍃 ${badge}</span>`:""}</button>`}).join("")+
    `<button data-act="openSearch"><span>🔍</span>Search <span class="kbd-hint">Ctrl K</span></button>
     <div class="savestatus" id="save-status">${serverMode?"Saved to lifeos-data.json":"Saved in this browser"}</div>`;
 }
@@ -665,10 +668,45 @@ function insightsHTML(){
   if(topCat)bits.push(`You finish <b>${esc(topCat[0])}</b> tasks most (${topCat[1]} done)`);
   if(topHour)bits.push(`your focus sessions cluster around <b>${topHour[0]}:00</b>`);
   if(avgE)bits.push(`average energy lately <b>${avgE}/5</b>`);
+  const week=[...Array(7)].map((_,i)=>addDays(todayStr(),i-6));
+  const doneWeek=done.filter(t=>week.includes(t.doneAt)).length;
+  if(doneWeek)bits.push(`<b>${doneWeek}</b> finished in the last 7 days`);
+  const moodDays=Object.entries(S.moods||{}).filter(([,m])=>m.mood);
+  if(moodDays.length>=3){
+    const good=moodDays.filter(([,m])=>m.mood==="Good"||m.mood==="Great").length;
+    bits.push(`good-or-better mood on <b>${good} of ${moodDays.length}</b> check-ins`);
+  }
+  const staleN=staleTasks(todayStr()).length;
+  if(staleN)bits.push(`<b>${staleN}</b> task${staleN>1?"s":""} keep drifting — the 🍃 review on Today can settle ${staleN>1?"them":"it"}`);
+  const habitBest=(S.habits||[]).map(h=>({name:h.name,
+    n:week.filter(d=>h.doneDates.includes(d)).length})).sort((a,b)=>b.n-a.n)[0];
+  if(habitBest&&habitBest.n>=3)bits.push(`<b>${esc(habitBest.name)}</b> is your steadiest habit this week (${habitBest.n}/7)`);
   if(!bits.length)return "";
   return `<div class="card secondary"><h2>🔍 What I'm noticing</h2>
   <p class="sub" style="margin:0">${bits.join(" · ")}. I'll shape suggestions around that —
   and only ever suggest, never decide for you.</p></div>`;
+}
+function staleTasks(today){
+  return S.tasks.filter(t=>!t.done&&(!t.reviewedUntil||t.reviewedUntil<today)&&
+    ((t.moves||0)>=3||(t.date&&daysUntil(t.date)<=-7)));
+}
+function stillMattersHTML(today){
+  const stale=staleTasks(today);
+  if(!stale.length)return "";
+  const shown=stale.slice(0,6);
+  return `<div class="card stillmatters" id="still-matters"><h2>🍃 Still matters? (${stale.length})</h2>
+  <p class="sub">These keep getting reorganized, so they live up here where you can see them —
+  nothing quietly disappears in LIFEOS. No guilt either way: keep, park, or let go.
+  Not up for deciding today? Snooze the whole card; it will ask again tomorrow, kindly.</p>
+  ${shown.map(t=>`<div class="task"><div class="grow"><div class="ttitle">${esc(t.title)}</div>
+    <div class="tmeta">${(t.moves||0)>=3?`moved ${t.moves} times`:""}${t.date?` · was ${niceDate(t.date)}`:" · unscheduled"}</div></div>
+    <button class="btn small" data-act="staleKeep" data-id="${t.id}">Keep</button>
+    <button class="btn small ghost" data-act="staleSomeday" data-id="${t.id}">Someday</button>
+    <button class="btn small ghost" data-act="staleDrop" data-id="${t.id}">Drop</button></div>`).join("")}
+  ${stale.length>shown.length?`<p class="tmeta">…and ${stale.length-shown.length} more waiting for the same gentle decision.</p>`:""}
+  <div class="row" style="margin-top:10px">
+    <button class="btn small ghost" data-act="staleSnoozeAll">🌙 Not today — ask me tomorrow</button>
+  </div></div>`;
 }
 function briefingHTML(today,todays,overdue,top3){
   if(S.settings.dailyBriefing===false)return "";
@@ -681,6 +719,8 @@ function briefingHTML(today,todays,overdue,top3){
   if(overdue.length)lines.push(`${overdue.length} from before, re-homeable without guilt`);
   if(exams)lines.push(`next big thing: ${esc(exams.title)} in ${daysUntil(exams.date)}d`);
   if(m.energy&&m.energy<=2)lines.push("energy is low — small steps only");
+  const staleN=staleTasks(today).length;
+  if(staleN)lines.push(`🍃 ${staleN} older task${staleN>1?"s":""} waiting for a gentle keep-or-let-go below`);
   return `<div class="card secondary"><h2>☀️ Your briefing</h2>
   <p class="sub" style="margin:0">${lines.join(" · ")}.</p></div>`;
 }
@@ -709,20 +749,23 @@ function viewToday(){
     style="${h.doneDates.includes(today)?"background:var(--green);border-color:var(--green)":""}">${h.doneDates.includes(today)?"✓":""}</button>
     <div class="grow"><b>${esc(h.name)}</b></div></div>`).join("");
   return `
+  ${S.settings.seenWelcome?"":`<div class="card banner"><h2>👋 Welcome to LIFEOS</h2>
+    <p>Start with one thing — that's the whole first step. Type it, tap Add, done.
+    Everything stays on this device; mood check-ins and briefings can wait until later.</p>
+    <div class="row"><input id="welcome-title" class="grow" placeholder="One thing on your mind…"
+      aria-label="Your first task">
+    <button class="btn" data-act="welcomeCapture">✓ Add it for today</button></div>
+    <div class="row" style="margin-top:12px">
+    <button class="btn small ghost" data-act="welcomeHabit">🌱 Start a small habit instead</button>
+    <button class="btn small ghost" data-act="welcomeDump">🧠 Empty my head</button>
+    <button class="btn small ghost" data-nav="help">Show me around</button>
+    <button class="btn small ghost" data-act="welcomeDone">Skip — let me look around</button></div></div>`}
+  <div class="card banner"><h1>${greeting()}${S.settings.name?", "+esc(S.settings.name):""}.</h1>
+    <p class="sub" style="margin:0">${niceDate(today)} · You don't need to finish everything today. Let's focus on what matters.</p></div>
+  ${stillMattersHTML(today)}
   ${briefingHTML(today,todays,overdue,top3)}
   ${moodCardHTML(today)}
   ${insightsHTML()}
-  ${S.settings.seenWelcome?"":`<div class="card"><h2>👋 Welcome to LIFEOS</h2>
-    <p class="sub">Everything starts empty and stays on this device. Add your first task, or tap
-    “I don't know where to start” below. Two-minute tour in Help whenever you want it.</p>
-    <div class="row"><button class="btn small" data-nav="help">Show me around</button>
-    <button class="btn small ghost" data-act="welcomeDone">Got it — let's go</button></div>
-    <p class="sub" style="margin:12px 0 6px">Quick starts — one tap, edit or delete any time:</p>
-    <div class="row"><button class="btn small ghost" data-act="welcomeTask">✓ Add my first task</button>
-    <button class="btn small ghost" data-act="welcomeHabit">🌱 Start a small habit</button>
-    <button class="btn small ghost" data-act="welcomeDump">🧠 Empty my head</button></div></div>`}
-  <div class="card banner"><h1>${greeting()}${S.settings.name?", "+esc(S.settings.name):""}.</h1>
-    <p class="sub" style="margin:0">${niceDate(today)} · You don't need to finish everything today. Let's focus on what matters.</p></div>
   <div class="grid">
     <div class="card"><h2>Today's progress</h2>
       <div class="row"><div class="bigpct">${pct}%</div><div class="muted" style="color:var(--muted)">${done} of ${todays.length} tasks done<br>${todays.length-done} remaining</div></div>
@@ -768,16 +811,6 @@ function viewToday(){
         ${habitsToday||`<div class="empty">No habits yet. Add one small one in Habits.</div>`}</div>
     </div>
   </div>
-  ${(()=>{const stale=S.tasks.filter(t=>!t.done&&(!t.reviewedUntil||t.reviewedUntil<today)&&
-      ((t.moves||0)>=3||(t.date&&daysUntil(t.date)<=-7)));
-    return stale.length?`<div class="card secondary"><h2>🍃 Still matters? (${stale.length})</h2>
-    <p class="sub">These keep getting reorganized. No guilt either way — keep, park, or let go,
-    so the guilt doesn't just move somewhere less visible.</p>
-    ${stale.map(t=>`<div class="task"><div class="grow"><div class="ttitle">${esc(t.title)}</div>
-      <div class="tmeta">${(t.moves||0)>=3?`moved ${t.moves} times`:""}${t.date?` · was ${niceDate(t.date)}`:" · unscheduled"}</div></div>
-      <button class="btn small" data-act="staleKeep" data-id="${t.id}">Keep</button>
-      <button class="btn small ghost" data-act="staleSomeday" data-id="${t.id}">Someday</button>
-      <button class="btn small ghost" data-act="staleDrop" data-id="${t.id}">Drop</button></div>`).join("")}</div>`:""})()}
   ${overdue.length?`<div class="card secondary"><h2>🔄 Daily reset — unfinished from before (${overdue.length})</h2>
     <p class="sub">No guilt. Decide where each one goes; yesterday doesn't get to fill today by itself.</p>
     ${overdue.map(t=>`<div class="task"><div class="grow"><div class="ttitle">${esc(t.title)}</div>
@@ -1119,7 +1152,7 @@ function viewSettings(){
     <button class="btn ghost" data-act="enableNotif">🔔 Allow browser notifications</button>
     <span class="kbd-hint" id="notif-state">${"Notification" in window?("Current permission: "+Notification.permission):"Notifications not supported in this browser."}</span></div>
   <div class="card"><h2>About this build</h2>
-    <p class="sub" style="margin:0"><b>LIFEOS by Koroand</b> · v1.3.1 — same app on laptop and phone. Phases 1 + 2 + 3 (offline Companion) + device centre: Today dashboard,
+    <p class="sub" style="margin:0"><b>LIFEOS by Koroand</b> · v1.4 — same app on laptop and phone. Phases 1 + 2 + 3 (offline Companion) + device centre: Today dashboard,
     visual timeline, tasks with repeats and gentle reminders, calendar, routines, habits, focus timer,
     study workspace with exam countdowns, brain dump, journal, lists, goals, progress, global search
     (Ctrl+K), print/export of your day or week, and in-app Help. Accounts and cloud sync (Phase 4) need external services and are deliberately not faked.
@@ -1482,6 +1515,11 @@ function parseTaskText(raw){
     const d=new Date(Date.now()+60*60000);date=date||todayStr();
     start=pad(d.getHours())+":"+pad(d.getMinutes());strip.push("in an hour")}
   if(!start&&/\btonight\b/.test(lower)){date=date||todayStr();start="20:00";strip.push("tonight")}
+  if(!start){const hm=lower.match(/\bin\s+(\d+|one|two|three)\s+hours?\b/);
+    if(hm){const d=new Date(Date.now()+(NUMWORDS[hm[1]]||+hm[1])*3600000);
+      date=date||todayStr();start=pad(d.getHours())+":"+pad(d.getMinutes());strip.push(hm[0])}}
+  if(!start&&lower.includes("بعد ساعتين")){const d=new Date(Date.now()+2*3600000);
+    date=date||todayStr();start=pad(d.getHours())+":"+pad(d.getMinutes());strip.push("بعد ساعتين")}
   else if(!start&&/\bthis evening\b/.test(lower)){date=date||todayStr();start="18:00";strip.push("this evening")}
   else if(!start&&/\bthis afternoon\b/.test(lower)){date=date||todayStr();start="15:00";strip.push("this afternoon")}
   else if(!date&&/\bthis morning\b/.test(lower)){date=todayStr();strip.push("this morning")}
@@ -1646,10 +1684,49 @@ function companionAnswer(qRaw){
     const up=sortTasks(S.tasks.filter(t=>!t.done&&t.date>=today)).slice(0,8);
     return `<p>Coming up:</p>`+listTasks(up,"Nothing upcoming scheduled.");
   }
-  if(/next|focus|start|should i do/.test(q)){
+  if(/next|focus|start|should i do|التالي|ابدأ/.test(q)){
     const pool=sortTasks(S.tasks.filter(t=>!t.done&&(!t.date||t.date<=today)));
-    return pool.length?`<p>Start here — just the first step:</p>${taskHTML(pool[0],true)}`
-      :`<p>You're clear. Nothing needs you right now.</p>`;
+    if(!pool.length)return `<p>You're clear. Nothing needs you right now.</p>`;
+    const energy=(S.moods[today]||{}).energy;
+    if(energy&&energy<=2){
+      const tiny=pool.find(t=>(t.est||30)<=20)||pool[0];
+      return `<p>Energy is low today, so here's the gentlest useful step:</p>${taskHTML(tiny,true)}`;
+    }
+    if(energy&&energy>=4){
+      const big=pool.slice().sort((a,b)=>priRank(a.pri)-priRank(b.pri)||(b.est||30)-(a.est||30))[0];
+      return `<p>Energy's high — good moment for the biggest thing:</p>${taskHTML(big,true)}`;
+    }
+    return `<p>Start here — just the first step:</p>${taskHTML(pool[0],true)}`;
+  }
+  if(/still matters|drifting|old tasks|keep or drop|مهام قديمة/.test(q)){
+    const stale=staleTasks(today);
+    return stale.length?`<p>🍃 ${stale.length} task${stale.length===1?"":"s"} keep drifting. They're on Today, up top — keep, park, or let go, no guilt:</p>`+listTasks(stale.slice(0,6),"")
+      :`<p>No drifting tasks right now. Everything open still has a home. 🌿</p>`;
+  }
+  if(/evening|wrap up|end of (the )?day|how did i do|مساء|نهاية اليوم/.test(q)){
+    const todays=S.tasks.filter(t=>t.date===today);
+    const doneN=todays.filter(t=>t.done).length;
+    const habitsN=S.habits.filter(h=>h.doneDates.includes(today)).length;
+    return `<p>🌙 Today's wrap-up: <b>${doneN} of ${todays.length}</b> tasks done`+
+      (S.habits.length?`, <b>${habitsN} of ${S.habits.length}</b> habits ticked`:"")+
+      `. Whatever is left, the daily reset will re-home it tomorrow — tonight, you're off duty.</p>`;
+  }
+  if(/low energy|no energy|gentle day|طاقة منخفضة|يوم خفيف/.test(q)){
+    const pool=sortTasks(S.tasks.filter(t=>!t.done&&(!t.date||t.date<=today)))
+      .filter(t=>(t.est||30)<=20);
+    return pool.length?`<p>Low-energy menu — tiny wins only:</p>`+listTasks(pool.slice(0,3),"")+
+      `<p class="tmeta">Or switch on low-energy mode on Today and let the rest wait.</p>`
+      :`<p>Nothing tiny waiting. Rest is the plan — that's a real plan.</p>`;
+  }
+  if(/plan (my )?week|week ahead|الأسبوع/.test(q)){
+    const days=[...Array(7)].map((_,i)=>addDays(today,i));
+    const counts=days.map(d=>S.tasks.filter(t=>t.date===d&&!t.done).length);
+    const busiest=days[counts.indexOf(Math.max(...counts))];
+    const total=counts.reduce((a,b)=>a+b,0);
+    return `<p>🗓 Week ahead: <b>${total}</b> open tasks over 7 days`+
+      (total?`, busiest ${niceDate(busiest)} (${Math.max(...counts)}). `+
+        (Math.max(...counts)>=6?"That day looks heavy — moving one or two things now beats a rough day later.":
+         "Nothing looks overloaded. One clear Top 3 each morning keeps it that way."):" — a clear week. Enjoy the space.")+`</p>`;
   }
   if(/habit/.test(q)){
     const left=S.habits.filter(h=>!h.doneDates.includes(today));
@@ -1660,7 +1737,7 @@ function companionAnswer(qRaw){
   return `<p>I work offline with patterns, so I understand things like:</p>
     <ul><li>“What do I have today / tomorrow?”</li><li>“I have 30 minutes, what can I finish?”</li>
     <li>“What should I focus on next?”</li><li>“Show my upcoming deadlines”</li>
-    <li>“I feel overwhelmed, simplify my schedule”</li><li>“Move my unfinished tasks to tomorrow”</li></ul>
+    <li>“I feel overwhelmed, simplify my schedule”</li><li>“Move my unfinished tasks to tomorrow”</li><li>“Show my drifting tasks” · “Plan my week” · “Evening wrap-up” · “Low energy day”</li></ul>
     <p class="tmeta">Or use the boxes below to add a task by sentence, organize your day, or break down a big task.</p>`;
 }
 function proposalHTML(){
@@ -2190,6 +2267,15 @@ document.addEventListener("click",e=>{
     case "ambient":{stopAmbient();
       if(el.dataset.kind!=="off"&&S.settings.sound!==false)startAmbient(el.dataset.kind);
       toast(el.dataset.kind==="off"?"Ambient sound off.":"Ambient: "+el.dataset.kind+" 🌿");break}
+    case "welcomeCapture":{const title=($("#welcome-title")||{}).value||"";
+      if(!title.trim()){const el=$("#welcome-title");if(el)el.focus();break}
+      S.tasks.push({id:uid(),title:title.trim().slice(0,200),cat:"Personal",pri:"Medium",date:today,
+        start:"",end:"",est:30,done:false,star:true,starAt:Date.now(),notes:"",subs:[],doneAt:""});
+      S.settings.seenWelcome=true;save();render();
+      toast("Captured ✓ It's your first Top 3 item — everything else can wait.");break}
+    case "staleSnoozeAll":{const stale=staleTasks(today);
+      stale.forEach(t=>t.reviewedUntil=today);save();render();
+      toast("Okay — the 🍃 review will ask again tomorrow. Nothing is hidden, just resting.");break}
     case "welcomeDone": S.settings.seenWelcome=true;save();render();break;
     case "welcomeTask": S.settings.seenWelcome=true;save();view="tasks";taskFilter="today";render();
       setTimeout(()=>{const el=$("#f-title");if(el)el.focus()},50);break;
@@ -2547,6 +2633,8 @@ document.addEventListener("keydown",e=>{
       "6":"habits","7":"focus","8":"study","9":"notes","0":"settings"};
     e.preventDefault();view=map[e.key];editId=null;render();window.scrollTo(0,0);return;
   }
+  if(e.key==="Enter"&&e.target.id==="welcome-title"){e.preventDefault();
+    document.querySelector('[data-act="welcomeCapture"]').click()}
   if(e.key==="Enter"&&e.target.id==="quick-title"){e.preventDefault();
     document.querySelector('[data-act="quickAdd"]').click()}
   if(e.key==="Enter"&&e.target.id==="f-title"){e.preventDefault();
