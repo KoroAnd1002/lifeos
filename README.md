@@ -29,3 +29,7 @@ Android asks. Open LIFEOS on the laptop, then on the phone tap
 ## Privacy
 
 LIFEOS collects no data. See the privacy policy on this site.
+
+## Tech stack
+
+JavaScript app core · Go laptop app & sync hub · Java Android shell. Details: [ARCHITECTURE.md](ARCHITECTURE.md)
