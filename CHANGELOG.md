@@ -1,5 +1,12 @@
 # LIFEOS updates
 
+## 2027-01-02 — v1.3.2: Android install fix
+
+- 📱 The Android app now targets the latest Android version, so Google Play Protect no longer blocks installation with "Unsafe app blocked / built for an older version of Android."
+- If you downloaded the APK earlier today and it refused to install, download it again — this build installs cleanly. Same signing key, your data is preserved on update.
+
+— Koroand 🌿
+
 ## 2027-01-02 — v1.3.1: reliability round 🛟
 
 A hardening pass, so LIFEOS looks after your data even when things go sideways.
