@@ -1,5 +1,12 @@
 # LIFEOS — Your life, organized. By Koroand
 
+## ⬇️ Direct downloads
+
+- 📱 **Android phone:** [Download LIFEOS.apk](https://github.com/KoroAnd1002/lifeos/releases/download/v1.0/LIFEOS.apk)
+- 💻 **Windows laptop:** [Download LIFEOS-Setup.exe](https://github.com/KoroAnd1002/lifeos/releases/download/v1.0/LIFEOS-Setup.exe)
+
+Free. No account, no cloud. Updates install over the top and keep your data.
+
 One app. One place for your entire life. Less mental clutter, better
 organization, and a clear understanding of what to do next.
 
