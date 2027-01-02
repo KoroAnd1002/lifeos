@@ -1,5 +1,19 @@
 # LIFEOS updates
 
+## 2027-01-02 — v1.5: clear it in under a minute 🍃✨
+
+**🍃 "Still matters?" — one tap after a bad week**
+- A follow-up from the same feedback that shaped v1.4: the review only works if it's clearable in under a minute after a bad week, or people avoid it and gentle rescheduling becomes hiding again. Fair point — fixed.
+- New **"Keep all — ask again in 2 weeks"** and **"Park all in Someday"** buttons clear the whole list in a single tap, however long it is, with **Undo** if you tapped too fast. Nothing is ever deleted for you, and "Not today — ask me tomorrow" is still there.
+- The home-screen widget now shows the 🍃 review count too, so nothing hides there either.
+
+**✨ A little more delight**
+- Buttons and checkboxes respond with a gentle press-and-pop; cards ease in; finishing a Top 3 task gets a small cheer, and habits celebrate 7, 30 and 100 days. All of it respects your animations setting and reduced-motion preferences — turn animations off and LIFEOS stays perfectly quiet.
+
+Your existing data is untouched, and phone + laptop stay identical, synced with no internet, no cloud, no account.
+
+— Koroand 🌿
+
 ## 2027-01-02 — v1.4: nothing quietly disappears 🍃
 
 This round came straight from your feedback — thank you.

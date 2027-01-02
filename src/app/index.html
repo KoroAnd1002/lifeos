@@ -178,6 +178,20 @@ body.text-xl .app{zoom:1.25}
 
 body.compact .card{padding:12px}body.compact .task{padding:6px 8px}
 body.no-anim *{transition:none!important;animation:none!important}
+/* v1.5 delight */
+.btn,.chip,.iconbtn,.check,nav button{transition:transform .12s ease,filter .15s ease,background .15s ease}
+.btn:active,.chip:active,nav button:active{transform:scale(.96)}
+.iconbtn:active{transform:scale(.88)}
+.check:hover{transform:scale(1.12)}
+@keyframes checkPop{0%{transform:scale(.6)}55%{transform:scale(1.25)}100%{transform:scale(1)}}
+.task.done .check{animation:checkPop .3s ease}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+main .card{animation:cardIn .35s ease both}
+main .card:nth-of-type(2){animation-delay:.04s}main .card:nth-of-type(3){animation-delay:.08s}
+main .card:nth-of-type(4){animation-delay:.12s}main .card:nth-of-type(n+5){animation-delay:.16s}
+.empty{background:linear-gradient(160deg,var(--bg),var(--card))}
+.celebrate{animation:checkPop .45s ease}
+#fab{transition:transform .15s ease}#fab:hover{transform:scale(1.08) rotate(90deg)}#fab:active{transform:scale(.94)}
 .navbadge{margin-left:auto;background:var(--accent);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700}
 .stillmatters{border:2px solid var(--accent)}
 .moodrow{display:flex;gap:8px;flex-wrap:wrap}.moodrow button{font-size:22px;background:var(--card);
@@ -395,9 +409,11 @@ function nativeSync(){
         .sort((a,b)=>(a.starAt||0)-(b.starAt||0)).slice(0,3);
       const todays=S.tasks.filter(t=>t.date===today&&!t.done).slice(0,3);
       const show=top3.length?top3:todays;
-      LifeosBridge.updateWidget(show.length?
+      const staleN=staleTasks(today).length;
+      LifeosBridge.updateWidget((show.length?
         show.map((t,i)=>(i+1)+". "+t.title+(t.start?" · "+t.start:"")).join("\n"):
-        "Nothing scheduled. Enjoy the space. 🌿");
+        "Nothing scheduled. Enjoy the space. 🌿")+
+        (staleN?"\n🍃 "+staleN+" older task"+(staleN>1?"s":"")+" to gently review":""));
       const reminders=[];
       for(const t of S.tasks){
         if(t.done||!t.date||t.remind===undefined||+t.remind<0)continue;
@@ -618,7 +634,10 @@ function viewHelp(){
       • <b>Repeat</b> + a <b>gentle reminder</b> live on the task form.<br>
       • Deleting a task offers <b>Undo</b> for a few seconds.<br>
       • <b>Print today / week</b> and text export are on the Today screen.<br>
-      • Low-energy mode (Today) hides everything except what matters.</p></div>
+      • Low-energy mode (Today) hides everything except what matters.<br>
+      • <b>🍃 Still matters?</b> sits near the top of Today so nothing quietly disappears.
+      After a bad week, <b>Keep all</b> or <b>Park all in Someday</b> clears it in one tap (Undo included) —
+      or snooze it to tomorrow. Visible, never a guilt screen.</p></div>
     <div class="card"><h2>🛟 Your data</h2><p class="sub" style="margin:0">
       With LIFEOS.exe, data lives in <b>lifeos-data.json</b> next to the exe — keep them together.
       With LIFEOS.html it lives in that browser. Nothing is sent anywhere, ever.
@@ -704,7 +723,10 @@ function stillMattersHTML(today){
     <button class="btn small ghost" data-act="staleSomeday" data-id="${t.id}">Someday</button>
     <button class="btn small ghost" data-act="staleDrop" data-id="${t.id}">Drop</button></div>`).join("")}
   ${stale.length>shown.length?`<p class="tmeta">…and ${stale.length-shown.length} more waiting for the same gentle decision.</p>`:""}
-  <div class="row" style="margin-top:10px">
+  <p class="tmeta" style="margin-top:10px">Bad week? Clear the whole list in one tap — under a minute, no guilt, Undo included:</p>
+  <div class="row" style="margin-top:6px">
+    <button class="btn small" data-act="staleKeepAll">🍃 Keep all ${stale.length} — ask again in 2 weeks</button>
+    <button class="btn small ghost" data-act="staleParkAll">Park all in Someday</button>
     <button class="btn small ghost" data-act="staleSnoozeAll">🌙 Not today — ask me tomorrow</button>
   </div></div>`;
 }
@@ -2228,6 +2250,9 @@ document.addEventListener("click",e=>{
     case "toggle": if(t){t.done=!t.done;t.doneAt=t.done?today:"";
       const todaysNow=S.tasks.filter(x=>x.date===today);
       if(t.done&&todaysNow.length&&todaysNow.every(x=>x.done))setTimeout(fireworks,350);
+      else if(t.done&&t.star){const left=S.tasks.filter(x=>x.star&&!x.done).length;
+        toast(left?"⭐ One of your Top 3 done. "+left+" to go — you've got this."
+                  :"⭐ That's your whole Top 3. Anything else today is a bonus.");}
       if(t.done&&t.repeat&&t.repeat!=="none"&&t.date){
         let nd=t.date;
         if(t.repeat==="daily")nd=addDays(t.date,1);
@@ -2273,6 +2298,18 @@ document.addEventListener("click",e=>{
         start:"",end:"",est:30,done:false,star:true,starAt:Date.now(),notes:"",subs:[],doneAt:""});
       S.settings.seenWelcome=true;save();render();
       toast("Captured ✓ It's your first Top 3 item — everything else can wait.");break}
+    case "staleKeepAll": case "staleParkAll":{const stale=staleTasks(today);
+      const before=stale.map(t=>({id:t.id,date:t.date,moves:t.moves||0,reviewedUntil:t.reviewedUntil||""}));
+      stale.forEach(t=>{if(act==="staleParkAll")t.date="";
+        t.reviewedUntil=addDays(today,act==="staleParkAll"?30:14);t.moves=0});
+      save();render();
+      toast(act==="staleParkAll"
+        ?"All parked in Someday 🌿 Out of sight, never deleted — find them any time in Tasks."
+        :"All kept 🍃 They stay visible in your lists; I'll only ask again if they keep drifting.",
+        "Undo",()=>{before.forEach(b=>{const x=taskById(b.id);
+          if(x){x.date=b.date;x.moves=b.moves;x.reviewedUntil=b.reviewedUntil}});
+          save();render()});
+      break}
     case "staleSnoozeAll":{const stale=staleTasks(today);
       stale.forEach(t=>t.reviewedUntil=today);save();render();
       toast("Okay — the 🍃 review will ask again tomorrow. Nothing is hidden, just resting.");break}
@@ -2325,8 +2362,12 @@ document.addEventListener("click",e=>{
       if(!name)break;S.habits.push({id:uid(),name,doneDates:[]});save();render();break}
     case "habitToday": case "habitDay":{const h=S.habits.find(h=>h.id===id);if(!h)break;
       const d=act==="habitToday"?today:el.dataset.day;
-      h.doneDates=h.doneDates.includes(d)?h.doneDates.filter(x=>x!==d):[...h.doneDates,d];
-      save();render();break}
+      const wasDone=h.doneDates.includes(d);
+      h.doneDates=wasDone?h.doneDates.filter(x=>x!==d):[...h.doneDates,d];
+      save();render();
+      if(!wasDone&&[7,30,100].includes(h.doneDates.length))
+        toast("🌱 "+h.doneDates.length+" days of “"+h.name+"” — small and steady wins.");
+      break}
     case "habitDel": if(confirm("Delete this habit?")){S.habits=S.habits.filter(h=>h.id!==id);save();render()} break;
     case "goalAdd":{const title=$("#goal-title").value.trim();if(!title){alert("Give the goal a title.");break}
       S.goals.push({id:uid(),title,cat:$("#goal-cat").value,date:$("#goal-date").value,progress:0,
